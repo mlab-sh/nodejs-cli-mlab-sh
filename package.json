@@ -1,0 +1,10 @@
+{
+  "name": "mlab-sh",
+  "version": "0.1.0",
+  "description": "Official Node.js SDK for mlab.sh",
+  "main": "index.js",
+  "type": "module",
+  "keywords": ["mlab", "sdk", "cybersecurity", "incident-response", "ioc", "scan"],
+  "author": "Cyber Dream",
+  "license": "MIT"
+}
