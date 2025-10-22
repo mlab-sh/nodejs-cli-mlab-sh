@@ -1,5 +1,5 @@
 {
-  "name": "@cyberdream/mlab-sh",
+  "name": "@mlabsh/mlab-sh",
   "version": "0.1.0",
   "description": "Official Node.js SDK for mlab.sh",
   "main": "index.js",
@@ -10,5 +10,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/mlab-sh/nodejs-cli-mlab-sh.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

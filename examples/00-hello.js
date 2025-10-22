@@ -1,4 +1,4 @@
-const { MlabClient } = require('@cyberdream/mlab-sh');
+const { MlabClient } = require('@mlabsh/mlab-sh');
 
 const mlab = new MlabClient({ apiKey: 'your-api-key' });
 

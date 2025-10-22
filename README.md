@@ -1,2 +1,2 @@
-# nodejs-cli-mlab-sh
+# mlab-sh
 Official Nodejs client for integration with mlab.sh
