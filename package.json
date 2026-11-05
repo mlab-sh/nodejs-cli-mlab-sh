@@ -1,17 +1,79 @@
 {
   "name": "@mlabsh/mlab-sh",
-  "version": "0.1.0",
-  "description": "Official Node.js SDK for mlab.sh",
-  "main": "index.js",
+  "version": "1.0.0",
+  "description": "Official Node.js SDK for the mlab.sh threat intelligence API: lookups, domain and file scans, CVE, SBOM and threat actors",
   "type": "module",
-  "keywords": ["mlab", "sdk", "cybersecurity", "incident-response", "ioc", "scan"],
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/cjs-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "npm run build && node --test test/*.test.mjs test/*.test.cjs",
+    "test:integration": "npm run build && node --test test/integration.test.mjs",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test"
+  },
+  "keywords": [
+    "mlab",
+    "mlab.sh",
+    "sdk",
+    "threat-intelligence",
+    "cybersecurity",
+    "incident-response",
+    "ioc",
+    "cve",
+    "sbom",
+    "scan"
+  ],
   "author": "Cyber Dream",
   "license": "MIT",
+  "homepage": "https://mlab.sh",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlab-sh/nodejs-cli-mlab-sh.git"
+    "url": "git+https://github.com/mlab-sh/nodejs-cli-mlab-sh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mlab-sh/nodejs-cli-mlab-sh/issues"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^18.19.0",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.72.0"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.4"
+    }
   }
 }
