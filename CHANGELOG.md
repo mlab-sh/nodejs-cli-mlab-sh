@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.0
+
+Version checks that cannot report a version as vulnerable when it is not.
+
+### Breaking changes
+
+- `vuln.query()` throws `InputError` when no version is given (no `opts.version`, no `@version` in the
+  purl). A version-less query returns every advisory of the package, which read as "this version is
+  affected". Pass `{ allVersions: true }` to ask for that on purpose.
+
+### Added
+
+- `cve.forCpe(cpe, opts)`: the CVEs whose NVD range covers an exact version
+  (`cpe:2.3:a:php:php:8.4.28`). Throws `InputError` for a CPE without a concrete version.
+- `cpe` filter on `cve.search()`.
+
+### Changed
+
+- README: `cve.search()` is full-text and blind to versions; checking a product version is `cve.forCpe()`.
+
 ## 1.0.0
 
 A rewrite. 0.1.0 only had a `hello()` placeholder, so nothing from it carries over.

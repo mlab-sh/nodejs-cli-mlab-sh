@@ -196,7 +196,8 @@ the Free plan and 100 MB on paid plans. A `failed` analysis throws `ScanFailedEr
 No key needed.
 
 ```ts
-await mlab.cve.search('openssl', { severity: 'CRITICAL', kevOnly: true, minCvss: 9, page: 0, limit: 20 });
+await mlab.cve.forCpe('cpe:2.3:a:php:php:8.4.28', { kevOnly: true }); // is this version affected? NVD ranges applied
+await mlab.cve.search('openssl', { severity: 'CRITICAL', minCvss: 9, page: 0, limit: 20 }); // full-text, every version
 await mlab.cve.latest();                        // last 7 days
 await mlab.cve.get('CVE-2024-3094');            // CVSS, EPSS, KEV, references
 await mlab.cve.advisories({ cve: 'CVE-2024-3094' });
@@ -207,7 +208,11 @@ await mlab.cve.dump({ dateStart: '2025-01-01', minCvss: 7 });
 const csv = await mlab.cve.export('openssl', { format: 'csv' }); // or 'rss'; returns text
 ```
 
-Filters: `severity`, `dateStart`, `dateEnd`, `vendor`, `cwe`, `minCvss`, `kevOnly`, `exact`.
+Filters: `severity`, `dateStart`, `dateEnd`, `vendor`, `cwe`, `minCvss`, `kevOnly`, `exact`, `cpe`.
+
+To check a product version, use `forCpe` with the exact version: the server matches it against the NVD
+version ranges. `search` is a full-text search and ignores versions, so a hit there does not mean a given
+version is affected.
 
 ## SBOM and package scans (vuln.mlab.sh)
 
@@ -215,7 +220,8 @@ Filters: `severity`, `dateStart`, `dateEnd`, `vendor`, `cwe`, `minCvss`, `kevOnl
 const scan = await mlab.vuln.scanManifest(await readFile('package-lock.json'), { filename: 'package-lock.json' });
 await mlab.vuln.scanManifestUrl('https://raw.githubusercontent.com/org/repo/main/Cargo.lock');
 await mlab.vuln.query('pkg:npm/lodash', { version: '4.17.20' });
-await mlab.vuln.query('crates.io/time');
+await mlab.vuln.query('pkg:cargo/time@0.3.36');
+await mlab.vuln.query('crates.io/time', { allVersions: true }); // every version's vulnerabilities
 ```
 
 The server detects the format: npm, Cargo, pip, Go, Composer, Gemfile, CycloneDX and others. Pass `format`

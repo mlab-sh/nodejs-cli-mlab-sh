@@ -45,7 +45,7 @@ test('sends `Authorization: token <key>` to <root>/api/v1 with encoded params', 
   assert.equal(r.ip, '8.8.8.8');
   assert.equal(m.calls[0].url, 'https://mlab.sh/api/v1/scan/ip?ip=8.8.8.8');
   assert.equal(m.calls[0].headers.get('authorization'), 'token k_test');
-  assert.match(m.calls[0].headers.get('user-agent'), /^mlab-sh-node\/1\.0\.0/);
+  assert.match(m.calls[0].headers.get('user-agent'), /^mlab-sh-node\/2\.0\.0/);
 });
 
 test('the key comes from MLAB_API_KEY and the base URL is configurable for self-hosted instances', async () => {
@@ -343,10 +343,14 @@ test('vuln.query accepts a purl or ecosystem/name and rejects anything else', as
   const m = mock(json({ vulns: [] }));
   const c = client(m.fetch);
   await c.vuln.query('pkg:npm/lodash', { version: '4.17.20' });
-  await c.vuln.query('crates.io/time');
+  await c.vuln.query('crates.io/time', { allVersions: true });
+  await c.vuln.query('pkg:npm/%40scope/x@1.0.0?arch=x');
   assert.deepEqual(JSON.parse(m.calls[0].init.body), { package: { purl: 'pkg:npm/lodash' }, version: '4.17.20' });
   assert.deepEqual(JSON.parse(m.calls[1].init.body), { package: { ecosystem: 'crates.io', name: 'time' } });
+  assert.equal(m.calls.length, 3);
   assert.throws(() => c.vuln.query('lodash'), InputError);
+  assert.throws(() => c.vuln.query('crates.io/time'), InputError, 'no version = every version: opt-in');
+  assert.throws(() => c.vuln.query('pkg:npm/@scope/x'), InputError, 'a scope @ is not a version');
 });
 
 test('cve search maps filters to the host’s parameter names; exports come back as text', async () => {
@@ -358,6 +362,15 @@ test('cve search maps filters to the host’s parameter names; exports come back
   const csv = await c.cve.export('openssl', { format: 'csv' });
   assert.equal(typeof csv, 'string');
   assert.equal(m.calls[1].url, 'http://vuln.localhost/export/csv?q=openssl');
+});
+
+test('cve.forCpe sends the exact-version CPE and refuses a versionless one', async () => {
+  const m = mock(json({ total_results: 0, cves: [] }));
+  const c = client(m.fetch, { cveBaseUrl: 'http://vuln.localhost' });
+  await c.cve.forCpe('cpe:2.3:a:php:php:8.4.28', { kevOnly: true });
+  assert.equal(m.calls[0].url, 'http://vuln.localhost/api/v1/cve?kevOnly=1&cpe=cpe%3A2.3%3Aa%3Aphp%3Aphp%3A8.4.28');
+  assert.throws(() => c.cve.forCpe('cpe:2.3:a:php:php:*'), InputError);
+  assert.throws(() => c.cve.forCpe('php'), InputError);
 });
 
 test('actors: origin and updated_since, CVE lookups upper-cased, JSONL export is text', async () => {

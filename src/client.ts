@@ -30,7 +30,7 @@ import type {
   UrlLookup,
 } from './types.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '2.0.0';
 
 export const DEFAULT_BASE_URL = 'https://mlab.sh';
 export const DEFAULT_CVE_BASE_URL = 'https://vuln.mlab.sh';

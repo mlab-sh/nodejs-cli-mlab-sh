@@ -1,6 +1,6 @@
 {
   "name": "@mlabsh/mlab-sh",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Official Node.js SDK for the mlab.sh threat intelligence API: lookups, domain and file scans, CVE, SBOM and threat actors",
   "type": "module",
   "main": "./dist/cjs/index.js",

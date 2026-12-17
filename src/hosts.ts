@@ -79,6 +79,8 @@ export interface CveFilters {
   kevOnly?: boolean;
   /** Exact match on the query instead of full-text. */
   exact?: boolean;
+  /** `cpe:2.3:a:vendor:product:version`: the server applies the NVD version ranges. Prefer `forCpe`. */
+  cpe?: string;
 }
 
 export interface CveSearchOptions extends CveFilters, CallOptions {
@@ -97,12 +99,25 @@ const filterParams = (q: string, f: CveFilters): Params => ({
   minCvss: f.minCvss,
   kevOnly: f.kevOnly,
   exact: f.exact,
+  cpe: f.cpe,
 });
 
 /** vuln.mlab.sh, CVE side. No key needed. */
 export class CveClient extends HostClient {
   search(q: string, opts: CveSearchOptions = {}): Promise<CveSearchResult> {
     return this.fetchJson(`/api/v1/cve${query({ ...filterParams(q, opts), page: opts.page || undefined, limit: opts.limit })}`, opts);
+  }
+
+  /**
+   * CVEs affecting one product version: the version-checked path. `search('php')`
+   * is full-text and knows nothing of versions, so it is not a product check.
+   */
+  forCpe(cpe: string, opts: CveSearchOptions = {}): Promise<CveSearchResult> {
+    const version = cpe.split(':')[5];
+    if (!cpe.startsWith('cpe:2.3:') || !version || version === '*' || version === '-') {
+      throw new InputError(`'${cpe}' has no exact version: use cpe:2.3:a:vendor:product:version (e.g. cpe:2.3:a:php:php:8.4.28).`);
+    }
+    return this.search('', { ...opts, cpe });
   }
 
   /** CVEs published in the last 7 days. */
@@ -166,8 +181,16 @@ export class VulnClient extends HostClient {
     return this.fetchJson(`/api/v2/scan${query({ url, format: opts.format })}`, opts);
   }
 
-  /** Vulnerabilities of one package: a purl (`pkg:npm/lodash`) or `ecosystem/name` (`npm/lodash`). */
-  query(coordinate: string, opts: { version?: string } & CallOptions = {}): Promise<VulnQueryResult> {
+  /**
+   * Vulnerabilities of one package version: a purl (`pkg:npm/lodash@4.17.20`) or
+   * `ecosystem/name` with `version`. Without a version the server lists every
+   * vulnerability of every version, so that takes `allVersions: true`.
+   */
+  query(coordinate: string, opts: { version?: string; allVersions?: boolean } & CallOptions = {}): Promise<VulnQueryResult> {
+    const purlVersion = coordinate.startsWith('pkg:') && coordinate.split(/[?#]/)[0].split('/').pop()?.includes('@');
+    if (!opts.version && !purlVersion && !opts.allVersions) {
+      throw new InputError(`'${coordinate}' has no version: pass { version }, a purl with @version, or { allVersions: true } for every version's vulnerabilities.`);
+    }
     let pkg: Record<string, string>;
     if (coordinate.startsWith('pkg:')) {
       pkg = { purl: coordinate };
